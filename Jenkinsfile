@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -7,6 +8,7 @@ pipeline {
     }
 
     stages {
+
         stage('1. Checkout Code') {
             steps {
                 checkout scm
@@ -15,19 +17,27 @@ pipeline {
 
         stage('2. Application Build & Test') {
             steps {
-               'C:\\Users\\student\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe'
+                sh 'python3 --version'
+                sh 'python3 app.py'
             }
         }
 
-        stage('3. Build & Tag Docker Image') {
+        stage('3. Build Docker Image') {
             steps {
-                bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} ."
+                sh 'docker build -t abh-app:${BUILD_NUMBER} .'
             }
         }
 
-        stage('4. Push Image to Registry') {
+        stage('4. Tag Docker Image') {
             steps {
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-                  }
+                sh 'docker tag abh-app:${BUILD_NUMBER} localhost:5000/abh-app:${BUILD_NUMBER}'
+            }
+        }
+
+        stage('5. Push Image to Registry') {
+            steps {
+                sh 'docker push localhost:5000/abh-app:${BUILD_NUMBER}'
+            }
         }
     }
+}
